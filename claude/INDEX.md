@@ -13,7 +13,8 @@ Production stays CLOSED.
 | Unified sales intake (TypeScript side) | SIMULATED | nobleport-gateway `server/salesIntake.ts`, `shared/salesPipeline.ts`, migration 0009 | 246 vitest tests pass on the merged branch. PR Nobleport-Systems-Inc/nobleport-gateway#6 |
 | NobleHub Telegram Bridge v0.1.0 (Telegram-B) | SIMULATED (code) / TARGET (live paths) | `code/noblehub_telegram_bridge_v0.1.0/` · `verification/noblehub_telegram_bridge_v0.1.0_results.md` | 9 of 9 tests + webhook smoke passed locally 2026-11-30. NOT CONNECTED. Governance gaps listed in filing notes. |
 | Stephanie.ai Telegram webhook (Telegram-A) | STAGED (by code) | `netlify/functions/telegram-webhook.js` | Gateway-routed, danger-word screened. Sibling of Telegram-B, not superseded. |
-| Sales funnel working report, Sep 2–Nov 30 2026 (five prospects) | REPORTED | not filed in this public repository (customer contact details) | Build into the sales system pending; see session notes. |
+| Working-funnel register + runner (`core.sales.funnel`) | SIMULATED | `core/sales/funnel.py` · `core/sales/fixtures/funnel_2026Q4_redacted.json` · `core/sales/tests/test_funnel.py` | 6 tests pass locally 2026-11-30 (75 in core/sales). Loads a dated register, ranks follow-up priority, buckets 30/60/90, caveats draft prices, parks every outbound. |
+| Sales funnel working report, Sep 2–Nov 30 2026 (five prospects) | REPORTED | not filed in this public repository (customer contact details); real register delivered to Michael as a file | Redacted fixture committed instead. Underlying entries remain REPORTED until confirmed in HubSpot. |
 
 ## Superseded / unverified claims
 
