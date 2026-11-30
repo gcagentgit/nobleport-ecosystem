@@ -1,0 +1,70 @@
+{
+  "title": "Working funnel, Sep 2 – Nov 30 2026 (redacted fixture)",
+  "window_start": "2026-09-02T00:00:00Z",
+  "window_end": "2026-11-30T23:59:59Z",
+  "as_of": "2026-11-30T12:00:00Z",
+  "default_rep": "rep_owner",
+  "capacity_commitments": ["job A (in production)", "job B (in production)", "job C (in production)", "job D (in production)"],
+  "notes": [
+    "Contact details redacted: this fixture is committed to a public repository.",
+    "Entries grouped by most recent documented activity, not by promised construction start.",
+    "Draft totals are working figures, not approved contract values."
+  ],
+  "entries": [
+    {
+      "label": "P1", "prospect": "Prospect 1", "identity_confirmed": true,
+      "contact": {"name": "Prospect 1", "email": "p1@example.invalid", "phone": "0000000001", "consent_email": true},
+      "property_address": "Newburyport, MA", "project_type": "renovation",
+      "description": "Condo renovation. Walkthrough recorded Nov 18.",
+      "channel": "hubspot", "source": "other", "stage": "appointment",
+      "last_activity": "2026-11-18T15:00:00Z", "activity_summary": "walkthrough recorded",
+      "draft_prices": [122000], "crm_amount": null, "evidence_tier": "REPORTED",
+      "sources": ["hubspot: appointment scheduled", "prior project notes: working estimate"],
+      "open_questions": ["estimate delivered?", "still interested?", "desired start, duration, crew"]
+    },
+    {
+      "label": "P2", "prospect": "Prospect 2", "identity_confirmed": true,
+      "contact": {"name": "Prospect 2"},
+      "property_address": "Newburyport, MA (address to confirm)", "project_type": "renovation",
+      "description": "Condo renovation: kitchen, baths, flooring, stairs, electrical, plumbing.",
+      "channel": "notes", "source": "other", "stage": "scope_estimate",
+      "last_activity": "2026-11-20T12:00:00Z", "activity_summary": "estimate under review / follow-up open",
+      "draft_prices": [199350, 205400], "crm_amount": null, "evidence_tier": "REPORTED",
+      "sources": ["draft estimate A", "draft estimate B"],
+      "open_questions": ["which draft applies?", "proposal received?", "desired start"]
+    },
+    {
+      "label": "P3", "prospect": "Prospect 3", "identity_confirmed": true,
+      "contact": {"name": "Prospect 3"},
+      "property_address": "Ipswich, MA", "project_type": "other",
+      "description": "Site meeting Nov 19; scope to follow.",
+      "channel": "notes", "source": "other", "stage": "scope_estimate",
+      "last_activity": "2026-11-19T12:00:00Z", "activity_summary": "site meeting held",
+      "draft_prices": [], "crm_amount": null, "evidence_tier": "REPORTED",
+      "sources": ["November project notes"],
+      "open_questions": ["scope", "budget", "desired start"]
+    },
+    {
+      "label": "P4", "prospect": "Prospect 4", "identity_confirmed": false,
+      "contact": {"name": "Prospect 4"},
+      "property_address": "Newbury, MA", "project_type": "other",
+      "description": "Drawings and scope require reconciliation. May relate to an inactive project on the job register.",
+      "channel": "notes", "source": "other", "stage": "qualified",
+      "last_activity": "2026-11-10T12:00:00Z", "activity_summary": "scope clarification",
+      "draft_prices": [], "crm_amount": null, "evidence_tier": "REPORTED",
+      "sources": ["November project notes", "job register"],
+      "open_questions": ["new opportunity or existing inactive project?", "resolve drawings before estimating"]
+    },
+    {
+      "label": "P5", "prospect": "Prospect 5 (one or several)", "identity_confirmed": false,
+      "contact": {"name": ""},
+      "property_address": "Plum Island, MA", "project_type": "deck",
+      "description": "Roof deck, bathroom, and a separate deck renovation; unclear whether one customer or several.",
+      "channel": "notes", "source": "other", "stage": "lead_entered",
+      "last_activity": "2026-11-05T12:00:00Z", "activity_summary": "preliminary numbers reportedly discussed",
+      "draft_prices": [], "crm_amount": null, "evidence_tier": "REPORTED",
+      "sources": ["November project notes"],
+      "open_questions": ["who is the customer?", "one scope or several?", "timing and pricing"]
+    }
+  ]
+}
