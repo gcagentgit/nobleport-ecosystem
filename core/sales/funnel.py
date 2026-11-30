@@ -202,6 +202,22 @@ class FunnelReport(BaseModel):
     notes: list[str]
 
 
+def _seed_sandbox(orch: SalesOrchestrator, opp: Opportunity) -> None:
+    """A register may reference real CRM ids. When the run is against the
+    in-memory sandbox, mirror those records so the agents' non-material writes
+    (next action, notes, tasks) land somewhere instead of failing."""
+    crm = orch.crm
+    if not isinstance(crm, InMemoryCrm):
+        return
+    if opp.contact_id and opp.contact_id not in crm.contacts:
+        crm.contacts[opp.contact_id] = {"id": opp.contact_id, "email": opp.contact.email,
+                                        "phone": opp.contact.phone, "_mirrored": True}
+    if opp.deal_id and opp.deal_id not in crm.deals:
+        from .crm import deal_properties
+        crm.deals[opp.deal_id] = {"id": opp.deal_id, "contact_id": opp.contact_id, "_mirrored": True,
+                                  **deal_properties(opp, stage_map=crm.stage_map)}
+
+
 def _next_step(entry: FunnelEntry, risk_reasons: list[str]) -> str:
     if not entry.identity_confirmed:
         return "Identify the customer and property; confirm whether scopes are separate; then timing and pricing."
@@ -225,6 +241,7 @@ async def run_funnel(register: FunnelRegister, orch: Optional[SalesOrchestrator]
     results: dict[str, LoopResult] = {}
     for e in register.entries:
         opp = to_opportunity(e, register.default_rep)
+        _seed_sandbox(orch, opp)
         orch.opportunities[opp.opportunity_id] = opp
         orch.deduper.index(opp)
         results[e.label] = await orch.run(opp)

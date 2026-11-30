@@ -66,3 +66,13 @@ async def test_render_markdown_mentions_caveats():
     assert "Outbound sent by agents: 0" in md
     assert "Parked for approval (nothing sent)" in md
     assert "Price alone does not establish fit" in md
+
+
+async def test_entry_with_real_crm_ids_is_mirrored_into_the_sandbox():
+    reg = F.FunnelRegister.load(FIXTURE)
+    reg.entries[0].hubspot_contact_id = "600000000001"
+    reg.entries[0].hubspot_deal_id = "372000000001"
+    rep = await F.run_funnel(reg)
+    row = next(r for r in rep.rows if r.label == "P1")
+    assert not any(a.startswith("failed") for a in row.parked_actions)
+    assert "missing:next_action" not in row.data_flags      # next action was set, not dropped
