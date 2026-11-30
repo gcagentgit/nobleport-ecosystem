@@ -88,3 +88,11 @@ def test_rep_learning_metrics():
     store._by_rep["rep_amy"] = lr
     team = store.team_summary()
     assert team["won"] == 1 and team["win_rate"] == 0.5 and team["median_response_minutes"] == 15.0
+
+
+def test_no_owner_id_means_no_owner_property():
+    opp = normalize(raw_lead())
+    opp.assigned_rep = "rep_amy"
+    props = crm.deal_properties(opp)                    # no HubSpot owner known
+    assert "hubspot_owner_id" not in props
+    assert crm.deal_properties(opp, owner_id="101")["hubspot_owner_id"] == "101"

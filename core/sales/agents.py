@@ -467,11 +467,24 @@ async def estimate_agent(ctx: AgentContext) -> AgentFinding:
                        "scope + allowances + exclusions", estimate_inputs=inputs),
                _action(ESTIMATE.name, ctx, ActionType.FINAL_PRICING,
                        "final pricing requires estimator sign-off", budget_band=budget_band,
-                       scope_lines=lines),
-               _action(ESTIMATE.name, ctx, ActionType.SEND_PROPOSAL,
-                       "proposal goes out only after pricing is signed", depends_on="final_pricing")]
+                       scope_lines=lines)]
+    # A proposal is an outbound send: it must name its channel so the consent
+    # veto applies. Without a consented channel no send is proposed at all.
+    channel = _proposal_channel(opp)
+    if channel:
+        actions.append(_action(ESTIMATE.name, ctx, ActionType.SEND_PROPOSAL,
+                               "proposal goes out only after pricing is signed", channel=channel,
+                               depends_on="final_pricing", to=opp.contact.email))
     return _finding(ESTIMATE, f"{len(lines)} scope lines, {len(DEFAULT_EXCLUSIONS)} exclusions",
-                    actions, scope_lines=len(lines))
+                    actions, scope_lines=len(lines),
+                    proposal_channel=channel.value if channel else None)
+
+
+def _proposal_channel(opp: Opportunity) -> Optional[OutboundChannel]:
+    c = opp.contact
+    if c.do_not_contact:
+        return None
+    return OutboundChannel.EMAIL if (c.email and c.consent_email) else None
 
 
 # ============================================================================

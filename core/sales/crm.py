@@ -89,7 +89,9 @@ def deal_properties(opp: Opportunity, *, owner_id: Optional[str] = None,
         if field_name == "pipeline_stage":
             value = stage_map.get(value, value.value)
         elif field_name == "assigned_rep":
-            value = owner_id or value
+            if owner_id is None:        # internal rep_id is not a HubSpot owner id
+                continue
+            value = owner_id
         props[prop] = _iso(value)
     props["dealname"] = f"{opp.contact.name or 'Lead'} — {opp.project_type.value} — {opp.property_address or 'TBD'}"
     return props

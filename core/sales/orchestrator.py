@@ -23,6 +23,9 @@ from typing import Any, Iterable, Optional
 
 from pydantic import BaseModel, Field
 
+from ..gateway.config import settings
+from ..gateway.envelope import InvokeResult, McpEnvelope
+from ..gateway.governance import GovernanceGate
 from . import agents as A
 from .approvals import ApprovalQueue
 from .crm import CrmClient, deal_properties
@@ -48,11 +51,43 @@ class LoopResult(BaseModel):
     truth_label: str = "STAGED"
 
 
+OUTBOUND_ACTIONS = frozenset({ActionType.SEND_OUTBOUND, ActionType.SEND_PROPOSAL})
+
+
+def outbound_block_reason(opp: Opportunity, channel: Optional[Any]) -> Optional[str]:
+    """Why an outbound send to this contact on this channel is not allowed.
+    None means allowed. Applied when a proposal is parked *and* again when a
+    signed action executes, so consent is checked at both gates."""
+    if channel is None:
+        return "outbound action has no channel"
+    ch = channel.value if hasattr(channel, "value") else str(channel)
+    c = opp.contact
+    if c.do_not_contact:
+        return "contact is do-not-contact"
+    if ch == "sms" and not (c.phone and c.consent_sms):
+        return "no SMS consent"
+    if ch == "email" and not (c.email and c.consent_email):
+        return "no email consent"
+    if ch == "phone" and not c.phone:
+        return "no phone number"
+    if ch == "social" and opp.source.value != "social":
+        return "no social thread to reply on"
+    return None
+
+
 class SalesOrchestrator:
     def __init__(self, crm: CrmClient, reps: Iterable[SalesRep], *,
                  config: Optional[A.SalesConfig] = None,
-                 clock=utcnow, prohibited_terms: tuple[str, ...] = ()):
+                 clock=utcnow, prohibited_terms: tuple[str, ...] = (),
+                 gateway: Any = None, gate: Optional[GovernanceGate] = None):
+        """``gateway`` is the MCP Gateway (anything with ``async invoke(env) ->
+        InvokeResult``): kill switch, governance, audit pre-write. Every signed
+        action is dispatched through it *before* any local or CRM effect. Without
+        one, the governance gate alone is evaluated (no audit chain is written),
+        so results stay STAGED."""
         self.crm = crm
+        self.gateway = gateway
+        self.gate = gate or GovernanceGate(settings.launch_gates_path)
         self.reps: dict[str, SalesRep] = {r.rep_id: r for r in reps}
         cfg = config or A.SalesConfig()
         if prohibited_terms and not cfg.prohibited_terms:
@@ -95,11 +130,15 @@ class SalesOrchestrator:
         vetoed: list[SalesAction] = []
         for finding in findings:
             for action in finding.actions:
-                if action.channel and action.channel.value in vetoes:
-                    action.status = ActionStatus.REJECTED
-                    action.rejected_reason = f"compliance_data_agent: no consent for {action.channel.value}"
-                    vetoed.append(action)
-                    continue
+                if action.action_type in OUTBOUND_ACTIONS:
+                    reason = outbound_block_reason(opp, action.channel)
+                    if reason is None and action.channel and action.channel.value in vetoes:
+                        reason = f"compliance_data_agent vetoed {action.channel.value}"
+                    if reason:
+                        action.status = ActionStatus.REJECTED
+                        action.rejected_reason = f"outbound blocked: {reason}"
+                        vetoed.append(action)
+                        continue
                 if requires_human(action):
                     parked.append(self.approvals.park(action))
                     continue
@@ -143,17 +182,34 @@ class SalesOrchestrator:
         return self.approvals.reject(action_id, reason=reason, by=by)
 
     async def execute_approved(self, action: SalesAction) -> SalesAction:
+        """Signed action -> MCP gateway (kill switch, governance, audit pre-write)
+        -> only on PERMIT/SUCCESS apply the local + CRM effect. A gateway BLOCK,
+        PARK or failure leaves the opportunity and the CRM untouched."""
         if action.status is not ActionStatus.APPROVED or not action.human_signature:
             raise PermissionError("gated action requires an approved status and a human signature")
         opp = self.opportunities.get(action.opportunity_id or "")
         if opp is None:
             raise KeyError(f"unknown opportunity {action.opportunity_id}")
+        env = to_envelope(action)
+        action.payload["gateway_envelope"] = env.model_dump(mode="json")
+        result = await self._dispatch(env)
+        action.payload["gateway_result"] = result.model_dump(mode="json", exclude={"result"})
+        if result.decision != "PERMIT" or result.status not in ("SUCCESS", "CACHED"):
+            action.status = ActionStatus.FAILED
+            action.rejected_reason = f"gateway {result.status} ({result.level}): {result.reason}"
+            raise PermissionError(action.rejected_reason)
         now = self.clock()
         await self._apply(opp, action, now)
         self.approvals.mark_executed(action.action_id, now)
-        # the envelope that would carry this through the MCP gateway (audited there)
-        action.payload["gateway_envelope"] = to_envelope(action).model_dump(mode="json")
         return action
+
+    async def _dispatch(self, env: McpEnvelope) -> InvokeResult:
+        if self.gateway is not None:
+            return await self.gateway.invoke(env)
+        outcome = self.gate.evaluate(env)
+        status = {"PERMIT": "SUCCESS", "PARK": "PARKED", "BLOCK": "BLOCKED"}[outcome.decision]
+        return InvokeResult(run_id=str(env.run_id), status=status, decision=outcome.decision,
+                            level=outcome.level, reason=outcome.reason, truth_label="STAGED")
 
     # ------------------------------------------------------------------ outcomes
     async def record_outcome(self, opportunity_id: str, *, won: bool, reason: Optional[str],
@@ -296,7 +352,10 @@ class SalesOrchestrator:
 
         # ---- human-gated (only reachable via execute_approved) --------------
         elif t is ActionType.SEND_OUTBOUND:
-            channel = action.channel.value if action.channel else p.get("channel", "email")
+            blocked = outbound_block_reason(opp, action.channel)
+            if blocked:
+                raise PermissionError(f"outbound blocked at execution: {blocked}")
+            channel = action.channel.value
             await crm.log_outbound(deal_id=opp.deal_id, channel=channel, body=p.get("body", ""),
                                    by=action.approved_by or "human", human_signature=action.human_signature)
             opp.touch("outbound", channel, opp.assigned_rep, f"{channel} sent (approved)", at=now)
@@ -317,10 +376,14 @@ class SalesOrchestrator:
             if opp.assigned_rep:
                 self.learning.get(opp.assigned_rep).on_estimate()
         elif t is ActionType.SEND_PROPOSAL:
-            await crm.log_outbound(deal_id=opp.deal_id, channel=p.get("channel", "email"),
+            blocked = outbound_block_reason(opp, action.channel)
+            if blocked:
+                raise PermissionError(f"proposal blocked at execution: {blocked}")
+            channel = action.channel.value
+            await crm.log_outbound(deal_id=opp.deal_id, channel=channel,
                                    body=p.get("body", "proposal"), by=action.approved_by or "human",
                                    human_signature=action.human_signature)
-            opp.touch("outbound", "email", opp.assigned_rep, "proposal sent (approved)", at=now)
+            opp.touch("outbound", channel, opp.assigned_rep, "proposal sent (approved)", at=now)
             if opp.pipeline_stage is PipelineStage.SCOPE_ESTIMATE:
                 self._advance_signed(opp, PipelineStage.FOLLOW_UP, now)
                 await self._push_stage(opp, action.human_signature)
@@ -385,18 +448,20 @@ class SalesOrchestrator:
 
     # rep-driven stage moves that need no agent (appointment booked by the rep,
     # inbound reply received). Still recorded so the loop and learning stay true.
-    def book_appointment(self, opportunity_id: str, when: datetime, by: str) -> Opportunity:
+    async def book_appointment(self, opportunity_id: str, when: datetime, by: str) -> Opportunity:
         opp = self.opportunities[opportunity_id]
         self._advance_signed(opp, PipelineStage.APPOINTMENT, self.clock())
         opp.next_action, opp.next_action_due = "Site visit / call", when
         opp.touch("outbound", "calendar", by, f"appointment booked for {when.isoformat()}", at=self.clock())
+        await self._push_stage(opp, None, np_next_action=opp.next_action, np_next_action_due=when)
         return opp
 
-    def start_scope(self, opportunity_id: str, by: str) -> Opportunity:
+    async def start_scope(self, opportunity_id: str, by: str) -> Opportunity:
         opp = self.opportunities[opportunity_id]
         self._advance_signed(opp, PipelineStage.SCOPE_ESTIMATE, self.clock())
         opp.next_action, opp.next_action_due = "Prepare scope and estimate", None
         opp.touch("inbound", "site_visit", by, "site visit completed", at=self.clock())
+        await self._push_stage(opp, None, np_next_action=opp.next_action)
         return opp
 
     def inbound_reply(self, opportunity_id: str, channel: str, summary: str) -> Opportunity:
