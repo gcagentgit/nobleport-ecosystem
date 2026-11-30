@@ -1,0 +1,2 @@
+NobleHub Telegram bridge on :8099 (TEST_MODE=true)
+{"at":"2026-09-27T18:16:22.214Z","chatId":1,"cls":{"intents":["permit"],"requiresApproval":false,"gated":[]},"contact":{},"steps":{"contact":{"id":"521485778630","mode":"test"},"note":{"skipped":"no HUBSPOT_TOKEN"},"airtable":{"skipped":"no Airtable config"}},"reply":"Permit question logged. PermitStream will review requirements for your town and we'll follow up."}
