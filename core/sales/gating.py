@@ -115,7 +115,9 @@ def to_envelope(action: SalesAction, *, requesting_agent: str = "Stephanie.ai",
         module=module,
         action=rule.tool,
         approval_level=rule.approval_level,
-        message=message or action.rationale or action.action_type.value,
+        # screen what would actually be said, not just the agent's rationale
+        message=message or " ".join(x for x in (action.rationale, str(action.payload.get("body") or ""))
+                                    if x) or action.action_type.value,
         payload={"sales_action": action.action_type.value,
                  "action_id": action.action_id,
                  "opportunity_id": action.opportunity_id,

@@ -99,6 +99,7 @@ def normalize(raw: RawLead) -> Opportunity:
         name=(raw.name or "").strip(), email=norm_email(raw.email),
         phone=norm_phone(raw.phone), company=(raw.company or "").strip() or None,
         consent_sms=raw.consent_sms, consent_email=raw.consent_email,
+        telegram_chat_id=raw.telegram_chat_id, telegram_username=raw.telegram_username,
     )
     opp = Opportunity(
         source=source, channel=raw.channel.strip().lower(),
@@ -130,6 +131,7 @@ class Deduper:
     by_email: dict[str, str] = field(default_factory=dict)
     by_phone: dict[str, str] = field(default_factory=dict)
     by_address: dict[str, str] = field(default_factory=dict)
+    by_telegram: dict[int, str] = field(default_factory=dict)
     open_ids: set[str] = field(default_factory=set)
 
     def index(self, opp: Opportunity) -> None:
@@ -137,6 +139,8 @@ class Deduper:
             self.by_email.setdefault(opp.contact.email, opp.opportunity_id)
         if opp.contact.phone:
             self.by_phone.setdefault(opp.contact.phone, opp.opportunity_id)
+        if opp.contact.telegram_chat_id:
+            self.by_telegram.setdefault(opp.contact.telegram_chat_id, opp.opportunity_id)
         addr = norm_address(opp.property_address)
         if addr:
             self.by_address.setdefault(addr, opp.opportunity_id)
@@ -147,7 +151,8 @@ class Deduper:
 
     def find(self, opp: Opportunity) -> Optional[DedupeMatch]:
         for key, table, label in ((opp.contact.email, self.by_email, "email"),
-                                  (opp.contact.phone, self.by_phone, "phone")):
+                                  (opp.contact.phone, self.by_phone, "phone"),
+                                  (opp.contact.telegram_chat_id, self.by_telegram, "telegram")):
             if key and key in table and table[key] != opp.opportunity_id:
                 return DedupeMatch(table[key], label)
         addr = norm_address(opp.property_address)

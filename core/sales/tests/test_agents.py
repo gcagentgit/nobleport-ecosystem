@@ -220,7 +220,7 @@ async def test_compliance_do_not_contact_blocks_everything():
     opp = normalize(raw_lead())
     opp.contact.do_not_contact = True
     f = await A.compliance_data_agent(ctx(opp))
-    assert set(f.blocking) == {"sms", "email", "social", "phone"}
+    assert set(f.blocking) == {"sms", "email", "social", "phone", "telegram"}
 
 
 def test_detect_sensitive_card_numbers():

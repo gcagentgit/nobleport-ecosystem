@@ -168,6 +168,7 @@ class OutboundChannel(str, Enum):
     EMAIL = "email"
     SOCIAL = "social"
     PHONE = "phone"
+    TELEGRAM = "telegram"      # reply in the chat the customer opened with us
 
 
 # --- Reps ---------------------------------------------------------------------
@@ -194,6 +195,8 @@ class Contact(BaseModel):
     consent_sms: bool = False
     consent_email: bool = False
     do_not_contact: bool = False
+    telegram_chat_id: Optional[int] = None    # set only when they messaged us on Telegram
+    telegram_username: Optional[str] = None
 
 
 # --- Raw inbound lead (any channel) ---------------------------------------------
@@ -214,6 +217,8 @@ class RawLead(BaseModel):
     referred_by: Optional[str] = None
     consent_sms: bool = False
     consent_email: bool = False
+    telegram_chat_id: Optional[int] = None
+    telegram_username: Optional[str] = None
     utm: dict[str, str] = Field(default_factory=dict)
     received_at: datetime = Field(default_factory=utcnow)
     raw: dict[str, Any] = Field(default_factory=dict)

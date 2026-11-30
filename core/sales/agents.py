@@ -139,7 +139,7 @@ async def lead_router(ctx: AgentContext) -> AgentFinding:
                                "do-not-contact flag — close lost pending human review",
                                won=False, reason="do_not_contact"))
         return _finding(LEAD_ROUTER, "Disqualified: do-not-contact", actions, duplicate=False)
-    if not (opp.contact.email or opp.contact.phone):
+    if not (opp.contact.email or opp.contact.phone or opp.contact.telegram_chat_id):
         actions.append(_action(LEAD_ROUTER.name, ctx, ActionType.SCORE_LEAD,
                                "no way to reach the lead", score=0, breakdown={},
                                qualification=Qualification.DISQUALIFIED.value, confidence=0.0))
@@ -281,6 +281,8 @@ def _preferred_channel(opp: Opportunity) -> Optional[OutboundChannel]:
     c = opp.contact
     if c.do_not_contact:
         return None
+    if c.telegram_chat_id:
+        return OutboundChannel.TELEGRAM    # reply where they wrote to us
     if c.phone and c.consent_sms:
         return OutboundChannel.SMS
     if c.email and c.consent_email:
@@ -308,11 +310,14 @@ async def outreach_agent(ctx: AgentContext) -> AgentFinding:
                        claims_screened=not flagged, flagged_terms=flagged)]
     channel = _preferred_channel(opp)
     if channel and not flagged:
-        body = drafts.get(channel.value, drafts["sms"] if channel is OutboundChannel.PHONE else drafts["email"])
+        body = drafts.get(channel.value, drafts["sms"] if channel in (OutboundChannel.PHONE, OutboundChannel.TELEGRAM)
+                          else drafts["email"])
+        to = (opp.contact.telegram_chat_id if channel is OutboundChannel.TELEGRAM
+              else opp.contact.phone if channel in (OutboundChannel.SMS, OutboundChannel.PHONE)
+              else opp.contact.email)
         actions.append(_action(OUTREACH.name, ctx, ActionType.SEND_OUTBOUND,
                                f"send {channel.value} (needs rep approval)", channel=channel,
-                               body=body, to=opp.contact.phone if channel in (OutboundChannel.SMS, OutboundChannel.PHONE)
-                               else opp.contact.email))
+                               body=body, to=to))
     return _finding(OUTREACH, f"drafted {len(drafts)} channels; preferred={channel.value if channel else None}",
                     actions, preferred_channel=channel.value if channel else None, flagged_terms=flagged)
 
@@ -597,7 +602,7 @@ async def compliance_data_agent(ctx: AgentContext) -> AgentFinding:
                                duplicate_of=dup.opportunity_id, matched_on=dup.matched_on))
     c = opp.contact
     if c.do_not_contact:
-        blocking += ["sms", "email", "social", "phone"]
+        blocking += ["sms", "email", "social", "phone", "telegram"]
     else:
         if not c.consent_sms:
             blocking.append("sms")

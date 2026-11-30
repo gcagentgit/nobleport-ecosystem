@@ -90,6 +90,10 @@ Enforcement is layered, fail-closed:
    (SMS / email) or on a do-not-contact record — the proposal is rejected
    before it can be parked.
 
+## Telegram (telegram.py, store.py)
+
+Telegram messages enter this same pipeline as channel `telegram` (source `phone`). The first reply is drafted and parked; Michael approves in Telegram with `/approve <id>`, and the signed action passes the governance gate before it is sent. Fixed texts only (start, stop, the 911 safety notice, and the acknowledgement when `AUTO_ACK=true`) go out without a signature. State and a hash-chained inbound ledger live in SQLite. See `code/noblehub_telegram_bridge_v0.2.0/README.md`.
+
 ## HubSpot mapping (crm.py)
 
 `DEAL_PROPERTY_MAP` / `CONTACT_PROPERTY_MAP` name the HubSpot properties.

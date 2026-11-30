@@ -360,10 +360,11 @@ class HubSpotCrm:
     async def log_outbound(self, *, deal_id, channel, body, by, human_signature) -> str:
         if not human_signature:
             raise CrmWriteRefused("outbound communication requires a human signature")
-        obj = {"sms": "communications", "social": "communications",
+        obj = {"sms": "communications", "social": "communications", "telegram": "communications",
                "email": "emails", "phone": "calls"}.get(channel, "communications")
+        channel_type = {"sms": "SMS"}.get(channel, "CUSTOM_CHANNEL_CONVERSATION")
         props = {"hs_timestamp": utcnow().isoformat(),
-                 "hs_communication_channel_type": channel.upper(),
+                 "hs_communication_channel_type": channel_type,
                  "hs_communication_body": body,
                  "hs_communication_logged_from": "CRM"}
         if obj == "emails":

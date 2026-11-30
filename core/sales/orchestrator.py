@@ -72,6 +72,8 @@ def outbound_block_reason(opp: Opportunity, channel: Optional[Any]) -> Optional[
         return "no phone number"
     if ch == "social" and opp.source.value != "social":
         return "no social thread to reply on"
+    if ch == "telegram" and not c.telegram_chat_id:
+        return "no Telegram chat to reply in"
     return None
 
 
@@ -79,13 +81,17 @@ class SalesOrchestrator:
     def __init__(self, crm: CrmClient, reps: Iterable[SalesRep], *,
                  config: Optional[A.SalesConfig] = None,
                  clock=utcnow, prohibited_terms: tuple[str, ...] = (),
-                 gateway: Any = None, gate: Optional[GovernanceGate] = None):
+                 gateway: Any = None, gate: Optional[GovernanceGate] = None,
+                 senders: Optional[dict[str, Any]] = None):
         """``gateway`` is the MCP Gateway (anything with ``async invoke(env) ->
         InvokeResult``): kill switch, governance, audit pre-write. Every signed
         action is dispatched through it *before* any local or CRM effect. Without
         one, the governance gate alone is evaluated (no audit chain is written),
         so results stay STAGED."""
         self.crm = crm
+        # channel -> async send(opp, body). Called only for signed, gateway-
+        # permitted outbound actions; a channel with no sender is logged only.
+        self.senders: dict[str, Any] = dict(senders or {})
         self.gateway = gateway
         self.gate = gate or GovernanceGate(settings.launch_gates_path)
         self.reps: dict[str, SalesRep] = {r.rep_id: r for r in reps}
@@ -356,6 +362,9 @@ class SalesOrchestrator:
             if blocked:
                 raise PermissionError(f"outbound blocked at execution: {blocked}")
             channel = action.channel.value
+            sender = self.senders.get(channel)
+            if sender is not None:
+                await sender(opp, p.get("body", ""))
             await crm.log_outbound(deal_id=opp.deal_id, channel=channel, body=p.get("body", ""),
                                    by=action.approved_by or "human", human_signature=action.human_signature)
             opp.touch("outbound", channel, opp.assigned_rep, f"{channel} sent (approved)", at=now)
