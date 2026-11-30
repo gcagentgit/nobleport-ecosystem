@@ -72,7 +72,16 @@ async def test_entry_with_real_crm_ids_is_mirrored_into_the_sandbox():
     reg = F.FunnelRegister.load(FIXTURE)
     reg.entries[0].hubspot_contact_id = "600000000001"
     reg.entries[0].hubspot_deal_id = "372000000001"
-    rep = await F.run_funnel(reg)
+    from core.sales.crm import InMemoryCrm
+    from core.sales.models import SalesRep
+    from core.sales.orchestrator import SalesOrchestrator
+    orch = SalesOrchestrator(InMemoryCrm(), [SalesRep(rep_id=reg.default_rep, name="Owner")],
+                             clock=lambda: reg.as_of)
+    rep = await F.run_funnel(reg, orch)
     row = next(r for r in rep.rows if r.label == "P1")
-    assert not any(a.startswith("failed") for a in row.parked_actions)
-    assert "missing:next_action" not in row.data_flags      # next action was set, not dropped
+    # no write failed against the sandbox, and the agents' next action landed
+    assert not any(f.startswith("failed:") for f in row.data_flags)
+    assert orch.opportunities["opp_p1"].next_action
+    assert orch.crm.deals["372000000001"]["np_next_action"]
+    # the flag column is a snapshot of the register as received, so it still reports the gap
+    assert "missing:next_action" in row.data_flags

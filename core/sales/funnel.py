@@ -262,6 +262,8 @@ async def run_funnel(register: FunnelRegister, orch: Optional[SalesOrchestrator]
             flags += [f"consent_blocked:{c}" for c in compliance.blocking]
             if compliance.details.get("sensitive"):
                 flags.append("sensitive_data_in_notes")
+        flags += [f"failed:{a.action_type.value}" for a in r.vetoed
+                  if a.status.value == "failed"]
         if len(e.draft_prices) > 1:
             flags.append("conflicting_draft_prices")
         if e.draft_prices and e.crm_amount is None:
