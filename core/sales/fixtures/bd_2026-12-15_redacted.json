@@ -1,0 +1,400 @@
+{
+ "date": "2026-12-15",
+ "rep_id": "rep_bd",
+ "rep_name": "BD rep",
+ "cadence": "Tuesday/Thursday",
+ "policy": {
+  "referral_fees": false,
+  "emergency_mitigation": "left to restoration firms",
+  "pitch": "damage work generally: approved-claim rebuilds, pipe-leak repair, post-damage renovation"
+ },
+ "stated": {
+  "public_adjuster_targets": 5,
+  "public_adjuster_called": 4
+ },
+ "partners": [
+  {
+   "partner_id": "PA-1",
+   "org": "Adjuster A",
+   "lane": "public_adjuster",
+   "town": "Peabody",
+   "contacts": [
+    {
+     "name": "Contact 1",
+     "email": "contact1.pa-1@example.invalid"
+    }
+   ],
+   "stage": "info_requested",
+   "last_touch": "2026-12-15",
+   "requested_info": true,
+   "draft_ready": true,
+   "attachments": [
+    "partner one-pager"
+   ],
+   "touch_note": "redacted"
+  },
+  {
+   "partner_id": "PA-2",
+   "org": "Adjuster B",
+   "lane": "public_adjuster",
+   "town": "Lynnfield",
+   "contacts": [
+    {
+     "name": "Contact 1",
+     "email": "contact1.pa-2@example.invalid"
+    }
+   ],
+   "stage": "info_requested",
+   "last_touch": "2026-12-15",
+   "requested_info": true,
+   "draft_ready": true,
+   "attachments": [
+    "partner one-pager"
+   ],
+   "touch_note": "redacted"
+  },
+  {
+   "partner_id": "PA-3",
+   "org": "Adjuster C",
+   "lane": "public_adjuster",
+   "town": "Lynn",
+   "contacts": [
+    {
+     "name": "Contact 1"
+    }
+   ],
+   "stage": "info_requested",
+   "last_touch": "2026-12-15",
+   "requested_info": true,
+   "draft_ready": true,
+   "attachments": [
+    "partner one-pager"
+   ],
+   "touch_note": "redacted"
+  },
+  {
+   "partner_id": "PA-4",
+   "org": "Adjuster D",
+   "lane": "public_adjuster",
+   "town": "Middleton",
+   "contacts": [
+    {
+     "name": "Contact 1",
+     "phone": "000-000-0000",
+     "phone_status": "dead"
+    },
+    {
+     "name": "Contact 2",
+     "phone": "000-000-0000",
+     "phone_status": "unverified"
+    }
+   ],
+   "stage": "attempted",
+   "last_touch": "2026-12-15",
+   "touch_note": "redacted",
+   "next_action": "Call back on the alternate number"
+  },
+  {
+   "partner_id": "PA-5",
+   "org": "Adjuster E",
+   "lane": "public_adjuster",
+   "town": "Peabody",
+   "contacts": [
+    {
+     "name": "Contact 1"
+    }
+   ],
+   "stage": "held",
+   "next_action": "Fallback if the primary does not respond"
+  },
+  {
+   "partner_id": "V-1",
+   "org": "Vendor A",
+   "lane": "kb_vendor",
+   "town": "Danvers",
+   "contacts": [
+    {
+     "name": "Contact 1"
+    }
+   ],
+   "stage": "meeting_set",
+   "meeting_at": "2026-12-17T11:00:00-05:00",
+   "meeting_kind": "meeting"
+  },
+  {
+   "partner_id": "V-2",
+   "org": "Vendor B",
+   "lane": "kb_vendor",
+   "town": "Danvers",
+   "contacts": [
+    {
+     "name": "Contact 1"
+    }
+   ],
+   "stage": "meeting_set",
+   "meeting_at": "2026-12-29T12:00:00-05:00",
+   "meeting_kind": "meeting"
+  },
+  {
+   "partner_id": "V-3",
+   "org": "Vendor C",
+   "lane": "kb_vendor",
+   "town": "Beverly",
+   "contacts": [
+    {
+     "name": "Contact 1"
+    }
+   ],
+   "stage": "meeting_set",
+   "meeting_at": "2027-01-06T08:30:00-05:00",
+   "meeting_kind": "meeting"
+  },
+  {
+   "partner_id": "V-4",
+   "org": "Vendor D",
+   "lane": "kb_vendor",
+   "town": "Rowley",
+   "contacts": [
+    {
+     "name": "Contact 1"
+    }
+   ],
+   "stage": "meeting_set",
+   "meeting_at": "2026-12-17T09:00:00-05:00",
+   "meeting_kind": "drop-by"
+  },
+  {
+   "partner_id": "V-5",
+   "org": "Vendor E",
+   "lane": "kb_vendor",
+   "town": "Beverly",
+   "contacts": [
+    {
+     "name": "Contact 1"
+    }
+   ],
+   "stage": "attempted",
+   "last_touch": "2026-12-15",
+   "touch_note": "redacted"
+  },
+  {
+   "partner_id": "V-6",
+   "org": "Vendor F",
+   "lane": "kb_vendor",
+   "town": "Beverly",
+   "contacts": [],
+   "stage": "attempted",
+   "last_touch": "2026-12-15",
+   "touch_note": "redacted"
+  },
+  {
+   "partner_id": "V-7",
+   "org": "Vendor G",
+   "lane": "kb_vendor",
+   "town": "Peabody",
+   "contacts": [],
+   "stage": "closed",
+   "last_touch": "2026-12-15",
+   "touch_note": "redacted"
+  },
+  {
+   "partner_id": "S-1",
+   "org": "Supplier A",
+   "lane": "supplier",
+   "town": "Waltham",
+   "contacts": [
+    {
+     "name": "Contact 1"
+    }
+   ],
+   "stage": "attempted",
+   "last_touch": "2026-12-15",
+   "touch_note": "redacted",
+   "outside_coverage_reason": "Waltham is outside the coverage area; asking for an in-area contact",
+   "next_action": "Ask for an in-area contact"
+  },
+  {
+   "partner_id": "R-1",
+   "org": "Restoration firm A",
+   "lane": "restoration",
+   "town": null,
+   "contacts": [
+    {
+     "name": "Contact 1"
+    }
+   ],
+   "stage": "meeting_set",
+   "meeting_at": "2026-12-17T00:00:00-05:00",
+   "meeting_kind": "call",
+   "meeting_time_tbd": true
+  },
+  {
+   "partner_id": "R-2",
+   "org": "Restoration firm B",
+   "lane": "restoration",
+   "town": "Salem",
+   "contacts": [],
+   "stage": "identified"
+  },
+  {
+   "partner_id": "R-3",
+   "org": "Restoration firm C",
+   "lane": "restoration",
+   "town": "Beverly",
+   "contacts": [],
+   "stage": "identified"
+  },
+  {
+   "partner_id": "R-4",
+   "org": "Restoration firm D",
+   "lane": "restoration",
+   "town": null,
+   "contacts": [],
+   "stage": "identified"
+  },
+  {
+   "partner_id": "R-5",
+   "org": "Restoration firm E",
+   "lane": "restoration",
+   "town": null,
+   "contacts": [],
+   "stage": "identified"
+  },
+  {
+   "partner_id": "R-6",
+   "org": "Restoration firm F",
+   "lane": "restoration",
+   "town": null,
+   "contacts": [],
+   "stage": "identified"
+  },
+  {
+   "partner_id": "R-7",
+   "org": "Restoration firm G",
+   "lane": "restoration",
+   "town": null,
+   "contacts": [],
+   "stage": "identified"
+  }
+ ],
+ "homeowners": [
+  {
+   "label": "H1",
+   "prospect": "Homeowner A",
+   "contact": {
+    "name": "Homeowner A"
+   },
+   "property_address": "1 Example Ave",
+   "project_type": "other",
+   "description": "Basement windows. Quote received; cost higher than expected; deciding how/when.",
+   "channel": "email",
+   "source": "other",
+   "stage": "follow_up",
+   "last_activity": "2026-12-15T12:00:00-05:00",
+   "activity_summary": "customer replied: quote received, deciding",
+   "draft_prices": [
+    7500
+   ],
+   "crm_amount": null,
+   "evidence_tier": "REPORTED",
+   "sources": [
+    "BD Day Summary 2026-12-15 (redacted fixture)"
+   ],
+   "open_questions": [
+    "Town for the property",
+    "Timing and budget; would phasing or a smaller scope help?",
+    "Capture in HubSpot so the quote is tracked"
+   ]
+  }
+ ],
+ "pools": [
+  {
+   "name": "2001-build homes (roof and original kitchens/baths at 25 years)",
+   "criteria": "built 2001",
+   "towns": [
+    "Newbury",
+    "Newburyport",
+    "Georgetown"
+   ],
+   "homes_total": 152,
+   "homes_on_clustered_streets": 109,
+   "street_clusters": 17,
+   "vetted": {
+    "Newbury": {
+     "vetted": 22,
+     "good": 7,
+     "redone": 5,
+     "unverified": 10
+    }
+   },
+   "do_not_pitch": [
+    {
+     "address": "1 Example Rd, Newbury",
+     "reason": "existing customer with a recent roof permit; do not pitch a roof"
+    }
+   ]
+  }
+ ],
+ "hygiene": [
+  {
+   "system": "LeadConnector",
+   "opportunities_total": 223,
+   "by_column": {
+    "New Lead Inquiry": 86,
+    "Call/Meeting Scheduled": 132,
+    "Meeting Cancelled": 4,
+    "Contacted": 1
+   },
+   "stated_counts": {
+    "New Lead Inquiry": 83
+   },
+   "column_totals_reported": [
+    "$1.9M",
+    "$1.3M"
+   ],
+   "totals_are_real": false,
+   "estimated_real": {
+    "New Lead Inquiry": 10
+   },
+   "oldest_card": "2024-10",
+   "closed_as_fake": 1,
+   "cleanup_plan": [
+    "mark real-but-cold leads Lost (history kept)",
+    "delete fake leads",
+    "keep live leads",
+    "then build a reactivation list"
+   ],
+   "cleanup_approved": false
+  }
+ ],
+ "decisions": [
+  {
+   "decision_id": "D1",
+   "question": "BD rep's title on company materials, if any"
+  },
+  {
+   "decision_id": "D2",
+   "question": "Adjuster response-time promise: what can NoblePort commit to when an adjuster sends a customer?"
+  },
+  {
+   "decision_id": "D3",
+   "question": "Permission to clean up the LeadConnector board"
+  }
+ ],
+ "asks": [
+  "Invite the BD rep into the NoblePort HubSpot portal as a user",
+  "Past-customer list for reactivation outreach"
+ ],
+ "access_gaps": [
+  "Shared material must be in a format the rep can open (plain text, PDF, email)",
+  "LeadConnector: no bulk actions in Sean's view; export access is inconsistent"
+ ],
+ "materials": [
+  "Partner one-pager (no title yet): kitchen/bath first, roofing last, 'Fully licensed and insured', QR to nobleport.net; 75 printed",
+  "Homeowner leave-behind: 'Your home turns 25 this year', Best Roofing award 2025 & 2026; 200 printed",
+  "Vendor tour check-off list: 10 stops in two loops"
+ ],
+ "notes": [
+  "Redacted fixture built from the Dec 15, 2026 BD day summary; names, contacts and addresses replaced."
+ ]
+}

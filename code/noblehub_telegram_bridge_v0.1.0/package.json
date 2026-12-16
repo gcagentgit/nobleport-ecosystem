@@ -1,0 +1,11 @@
+{
+  "name": "noblehub-telegram-bridge",
+  "version": "0.1.0",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js",
+    "webhook": "node set-webhook.js"
+  }
+}
