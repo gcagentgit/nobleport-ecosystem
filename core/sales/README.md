@@ -94,6 +94,12 @@ Enforcement is layered, fail-closed:
 
 Telegram messages enter this same pipeline as channel `telegram` (source `phone`). The first reply is drafted and parked; Michael approves in Telegram with `/approve <id>`, and the signed action passes the governance gate before it is sent. Fixed texts only (start, stop, the 911 safety notice, and the acknowledgement when `AUTO_ACK=true`) go out without a signature. State and a hash-chained inbound ledger live in SQLite. See `code/noblehub_telegram_bridge_v0.2.0/README.md`.
 
+## BD funnel (bd.py)
+
+Partner referral lanes (public adjusters, kitchen/bath vendors, restoration firms, suppliers) for a BD rep's day: lane funnel, meeting calendar, follow-ups on the next Tuesday/Thursday BD day, partner emails parked for approval, coverage and data-quality flags, the homeowner side through `funnel.py`, prospect pools with a do-not-pitch list, and CRM cleanup parked until Michael approves. No referral fees: a draft that mentions one is refused.
+
+    python -m core.sales.bd register.json
+
 ## HubSpot mapping (crm.py)
 
 `DEAL_PROPERTY_MAP` / `CONTACT_PROPERTY_MAP` name the HubSpot properties.

@@ -222,9 +222,13 @@ def _next_step(entry: FunnelEntry, risk_reasons: list[str]) -> str:
     if not entry.identity_confirmed:
         return "Identify the customer and property; confirm whether scopes are separate; then timing and pricing."
     if not entry.contact_known:
-        return "Locate contact details before any outreach; then " + (
-            "reconcile the draft prices and confirm whether a proposal was received."
-            if entry.draft_prices else "obtain scope, budget and desired start.")
+        if len(entry.draft_prices) > 1:
+            then = "reconcile the draft prices and confirm whether a proposal was received."
+        elif entry.draft_prices:
+            then = f"follow up on the ${entry.draft_prices[0]:,} quote: timing, budget, and whether a smaller or phased scope helps."
+        else:
+            then = "obtain scope, budget and desired start."
+        return "Record contact details before any outreach; then " + then
     if entry.draft_prices and entry.crm_amount is None:
         return ("Confirm whether the estimate went out and is still wanted; get desired start, "
                 "duration and crew needs; a human enters the amount in HubSpot.")
